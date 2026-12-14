@@ -311,9 +311,9 @@ check('a missing timestamp column degrades instead of failing', () => {
    after applying a migration, to confirm the deployed shape still matches. */
 if (process.argv.includes('--live')) {
   check('the live database exposes an orderable created column on every table', async () => {
-    const key = js.match(/const SUPABASE_KEY\s*=\s*"([^"]+)"/);
-    const base = js.match(/const SUPABASE_URL\s*=\s*"([^"]+)"/);
-    if (!key || !base) throw new Error('Supabase URL/key not found in script.js');
+    const key = process.env.SUPABASE_ANON_KEY;
+    const base = process.env.SUPABASE_URL;
+    if (!key || !base) throw new Error('Supabase URL/key not found — set SUPABASE_URL and SUPABASE_ANON_KEY in the environment for --live');
 
     const probe = async (table, column) => {
       const url = `${base[1]}/rest/v1/${table}?select=id&order=${column}.desc&limit=0`;
@@ -1475,7 +1475,7 @@ check('contact details survive a sync round trip', () => {
   // metadata column and have to be lifted back out on read.
   const src = [
     betweenBlock('function normaliseStructuredRecord', 'function mergeStructuredStateRecord'),
-    betweenBlock('function buildStructuredRecordPayload', 'const VAPID_PUBLIC_KEY'),
+    betweenBlock('function buildStructuredRecordPayload', 'async function deleteStructuredRecord'),
   ].join('\n');
   const api = new Function('currentHouseholdId', 'sbUser',
     `${src}\nreturn { buildStructuredRecordPayload, normaliseStructuredRecord };`)('house-1', 'user-1');
@@ -1823,7 +1823,7 @@ check('a goal target date survives a sync round trip', () => {
   // people table has no phone. A field hung on the record is dropped by the server on the way out.
   const src = [
     betweenBlock('function normaliseStructuredRecord', 'function mergeStructuredStateRecord'),
-    betweenBlock('function buildStructuredRecordPayload', 'const VAPID_PUBLIC_KEY'),
+    betweenBlock('function buildStructuredRecordPayload', 'async function deleteStructuredRecord'),
   ].join('\n');
   const api = new Function('currentHouseholdId', 'sbUser',
     `${src}\nreturn { buildStructuredRecordPayload, normaliseStructuredRecord };`)('house-1', 'user-1');

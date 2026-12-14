@@ -3543,6 +3543,15 @@
          while it loads has to come after the file that declares it. index.html is the only place that
          order is written down, and the tests read it from here rather than keeping a second list
          that can quietly disagree. -->
+    <script>
+      /* Frontend configuration, injected at deploy time. Nothing secret here — the Supabase
+         anon key and VAPID public key are safe to ship to the browser; RLS enforces access.
+         When nothing is injected, every value is "" and the app degrades gracefully offline.
+         Set these on your deployment platform (Vercel Project Settings > Environment Variables
+         are server-side only; this needs a runtime or build-time inject into the page). */
+      window.everythingConfig = window.everythingConfig || {};
+    </script>
+    <script src="js/config.js"></script>
     <script src="js/core.js"></script>
     <script src="js/model.js"></script>
     <script src="js/render.js"></script>

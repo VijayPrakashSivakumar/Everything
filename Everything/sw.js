@@ -30,6 +30,7 @@ const SHELL_FILES = [
   // The app scripts form a fixed load order. Each one is part of the shell, and a script missing
   // from this list can leave an offline page with markup whose handlers never loaded.
   // ui-structure.test.mjs derives this list from index.html and fails if they disagree.
+  './js/config.js',
   './js/core.js',
   './js/model.js',
   './js/render.js',

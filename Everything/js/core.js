@@ -1,8 +1,3 @@
-﻿const SUPABASE_URL = "https://fyikavzqkezjykvxhqnz.supabase.co"; // e.g. https://xxxx.supabase.co
-const SUPABASE_KEY = "sb_publishable_jMzHLX9CER8VD5N7UPY89Q_4qh5fwjs";
-
-// This browser-facing key is the public publishable key; row-level security enforces access. Never put a secret/service-role key here.
-
 // Bump when the DOM contract in index.html changes. See repairVersionMismatch() below.
 const APP_BUILD = "2026-11-16.1";
 
@@ -49,7 +44,7 @@ const REMEMBERED_SESSION_MS = 24 * 60 * 60 * 1000;
    lasts one day; otherwise the auth token lives for this browser tab/session. Passwords are never
    stored here: only Supabase's refreshable auth session is persisted. */
 const sb = typeof supabase !== "undefined" && supabase?.createClient
-  ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         storage: {
           getItem(key) {
@@ -488,8 +483,6 @@ function buildStructuredRecordPayload(kind, record) {
   };
 }
 
-const VAPID_PUBLIC_KEY =
-  "BHWGWugtw2V9RIk_4mItF_ef3sx0ZJBTPuKZVjTEDfOY-o80jJcXXurZlYBhTJAyhqNQzmtBIjDdEguHwyb0hoU";
 let deferredInstallPrompt = null;
 const REMEMBERED_EMAIL_KEY = "everything_remembered_email";
 
