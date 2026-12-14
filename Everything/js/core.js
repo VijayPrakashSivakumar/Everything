@@ -567,9 +567,10 @@ async function processStructuredOperation(operation) {
     });
   }
   if (["project", "goal", "person"].includes(operation.kind)) {
+    const route = STRUCTURED_KIND_ROUTE[operation.kind];
     if (operation.action === "delete") {
       return structuredRequest(
-        `/api/${operation.kind}?household_id=${encodeURIComponent(operation.householdId)}&client_id=${encodeURIComponent(operation.clientId)}`,
+        `/api/${route}?household_id=${encodeURIComponent(operation.householdId)}&client_id=${encodeURIComponent(operation.clientId)}`,
         { method: "DELETE" },
       );
     }
@@ -579,7 +580,7 @@ async function processStructuredOperation(operation) {
       user_id: operation.userId,
     };
     return structuredRequest(
-      `/api/${operation.kind}?household_id=${encodeURIComponent(operation.householdId)}`,
+      `/api/${route}?household_id=${encodeURIComponent(operation.householdId)}`,
       { method: "POST", body: JSON.stringify(payload) },
     );
   }
