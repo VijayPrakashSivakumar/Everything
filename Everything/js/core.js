@@ -25,14 +25,15 @@ function repairVersionMismatch() {
   location.replace(location.href.split("#")[0] + "?build=" + expected);
 }
 
-/* The Supabase client, or null when the library is not there.
+/* The Supabase client, or null when the library or required deployment config is missing.
 
    index.html says this app is offline-first and that a missing library degrades one feature rather
    than breaking the app — but this line used to be `supabase.createClient(...)` with no guard, so a
    blocked or failed CDN threw `supabase is not defined` here, at the top level of the first app
    script. That killed every subsequent script in the page: no state, no rendering, a blank screen
    and no way to capture anything offline. The offline promise was only ever true while the CDN was
-   reachable.
+   reachable. The client also throws when the URL or anon key is empty, so check both before
+   creating it; a top-level throw would leave later declarations uninitialised and break app boot.
 
    Every later use is already written as `sb?.…`, so null is the shape the rest of the file expects.
    The one thing that must not happen is throwing here, because a top-level throw takes the page
@@ -43,7 +44,7 @@ const REMEMBERED_SESSION_MS = 24 * 60 * 60 * 1000;
 /* Supabase normally keeps its session in localStorage indefinitely. The opt-in choice below
    lasts one day; otherwise the auth token lives for this browser tab/session. Passwords are never
    stored here: only Supabase's refreshable auth session is persisted. */
-const sb = typeof supabase !== "undefined" && supabase?.createClient
+const sb = typeof supabase !== "undefined" && supabase?.createClient && SUPABASE_URL && SUPABASE_ANON_KEY
   ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         storage: {
@@ -764,6 +765,12 @@ async function installApp() {
   updateInstallAction();
 }
 
+function authClientUnavailable(authError) {
+  if (sb) return false;
+  authError.textContent = "Authentication is unavailable because this deployment is missing Supabase configuration.";
+  return true;
+}
+
 async function authSignUp() {
   const email = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPassword").value;
@@ -773,6 +780,7 @@ async function authSignUp() {
     authError.textContent = "Enter both email and password.";
     return;
   }
+  if (authClientUnavailable(authError)) return;
 
   try {
     const { error } = await sb.auth.signUp({ email, password });
@@ -793,6 +801,7 @@ async function authSignIn() {
     authError.textContent = "Enter both email and password.";
     return;
   }
+  if (authClientUnavailable(authError)) return;
 
   try {
     const { error } = await sb.auth.signInWithPassword({ email, password });

@@ -57,6 +57,13 @@ check('sign-in can remember a session for one day without storing the password',
     'the account password must never be written to browser storage');
 });
 
+check('missing Supabase deployment config does not abort app boot or masquerade as a login failure', () => {
+  assert.match(js, /const sb = typeof supabase !== "undefined" && supabase\?\.createClient && SUPABASE_URL && SUPABASE_ANON_KEY/,
+    'the client must not be created without both Supabase deployment values');
+  assert.match(js, /function authClientUnavailable\(authError\)[\s\S]*?missing Supabase configuration/,
+    'sign-in and sign-up must explain when deployment configuration is missing');
+});
+
 check('support tickets use the authenticated Supabase client without an API function', () => {
   const support = fs.readFileSync(path.join(root, 'js/support.js'), 'utf8');
   assert.match(support, /sb\.from\('tickets'\)\.insert/, 'tickets are not inserted through the app Supabase client');
