@@ -1810,14 +1810,7 @@ h1.page-title,
   display: none;
 }
 
-/* The Capture control uses the same infinity mark and gradient as the brand. */
-.capture-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  line-height: var(--lh-tight);
-}
+
 
 .capture-mark {
   width: 50px;

@@ -156,22 +156,6 @@ function closeSidebar() {
   syncSidebarMode();
 }
 
-function toggleSidebarCollapse() {
-  const sidebar = document.getElementById("sidebar");
-  // The rail is always the full drawer on phones, so there the same
-  // button means "close" instead of "collapse".
-  if (sidebarMedia.matches) {
-    closeSidebar();
-    return;
-  }
-  const collapsed = sidebar.classList.toggle("collapsed");
-  localStorage.setItem(
-    "everything_sidebar_collapsed",
-    collapsed ? "1" : "0",
-  );
-  syncSidebarMode();
-}
-
 /* Desktop collapsed rail behaves like an auto-hiding taskbar: entering expands it,
    leaving returns it to the compact icon rail. Touch drawers remain explicitly controlled. */
 function initSidebarAutoHide() {
