@@ -767,7 +767,12 @@ async function installApp() {
 
 function authClientUnavailable(authError) {
   if (sb) return false;
-  authError.textContent = "Authentication is unavailable because this deployment is missing Supabase configuration.";
+  authError.textContent =
+    "Authentication is not configured — this deployment is missing Supabase configuration.\n" +
+    "Set your Supabase URL and anon key in the browser console:\n" +
+    "localStorage.setItem('everything_supabase_url', 'https://xxx.supabase.co')\n" +
+    "localStorage.setItem('everything_supabase_anon_key', 'sb_publishable_...')\n" +
+    "Then reload and try again.";
   return true;
 }
 
